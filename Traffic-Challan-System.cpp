@@ -1,5 +1,50 @@
 #include <iostream>
+#include <string>
 using namespace std;
+
+class Violation {
+protected:
+    string vehicleNo;
+    string ownerName;
+    bool repeatOffender;
+
+public:
+
+    Violation(string vehicle, string owner, bool repeat) {
+        vehicleNo = vehicle;
+        ownerName = owner;
+        repeatOffender = repeat;
+    }
+
+    virtual double fine() const = 0;
+
+    virtual string getType() const = 0;
+
+    double calculateFine() const {
+        double amount = fine();
+
+        if (repeatOffender) {
+            amount *= 2;
+        }
+
+        return amount;
+    }
+
+    string getVehicleNo() const {
+        return vehicleNo;
+    }
+
+    string getOwnerName() const {
+        return ownerName;
+    }
+
+    bool isRepeatOffender() const {
+        return repeatOffender;
+    }
+
+    virtual ~Violation() {}
+};
+
 
 int main() {
 
