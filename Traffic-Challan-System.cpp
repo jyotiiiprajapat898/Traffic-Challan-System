@@ -46,6 +46,27 @@ public:
 };
 
 
+class SignalJump : public Violation {
+
+public:
+    static int counter;
+
+    SignalJump(string vehicle, string owner, bool repeat)
+        : Violation(vehicle, owner, repeat) {
+        counter++;
+    }
+
+    double fine() const override {
+        return 1000;
+    }
+
+    string getType() const override {
+        return "Signal Jumping";
+    }
+};
+
+int SignalJump::counter = 0;
+
 int main() {
 
     int choice;
