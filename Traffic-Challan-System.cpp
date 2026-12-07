@@ -64,8 +64,49 @@ public:
         return "Signal Jumping";
     }
 };
-
 int SignalJump::counter = 0;
+
+class OverSpeed : public Violation {
+
+public:
+    static int counter;
+
+    OverSpeed(string vehicle, string owner, bool repeat)
+        : Violation(vehicle, owner, repeat) {
+        counter++;
+    }
+
+    double fine() const override {
+        return 1500;
+    }
+
+    string getType() const override {
+        return "Over Speeding";
+    }
+};
+
+int OverSpeed::counter = 0;
+
+class NoHelmet : public Violation {
+
+public:
+    static int counter;
+
+    NoHelmet(string vehicle, string owner, bool repeat)
+        : Violation(vehicle, owner, repeat) {
+        counter++;
+    }
+
+    double fine() const override {
+        return 500;
+    }
+
+    string getType() const override {
+        return "No Helmet";
+    }
+};
+
+int NoHelmet::counter = 0;
 
 int main() {
 
