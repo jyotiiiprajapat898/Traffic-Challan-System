@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <memory>
 using namespace std;
 
 class Violation {
@@ -128,9 +129,63 @@ int main() {
 
         switch (choice) {
 
-            case 1:
-                cout << "\nGenerate New Challan selected.\n";
-                break;
+            
+case 1: {
+    string vehicle, owner;
+    int type;
+    bool repeat = false;
+
+    cout << "\nEnter Vehicle Number: ";
+    cin >> vehicle;
+
+    cout << "Enter Owner Name: ";
+    cin.ignore();
+    getline(cin, owner);
+
+    cout << "\nSelect Violation Type:\n";
+    cout << "1. Signal Jumping\n";
+    cout << "2. Over Speeding\n";
+    cout << "3. No Helmet\n";
+    cout << "Enter type: ";
+    cin >> type;
+
+    unique_ptr<Violation> v;
+
+    switch (type) {
+        case 1:
+            v = make_unique<SignalJump>(
+                vehicle, owner, repeat);
+            break;
+
+        case 2:
+            v = make_unique<OverSpeed>(
+                vehicle, owner, repeat);
+            break;
+
+        case 3:
+            v = make_unique<NoHelmet>(
+                vehicle, owner, repeat);
+            break;
+
+        default:
+            cout << "\nInvalid violation type!\n";
+            break;
+    }
+
+    if (v != nullptr) {
+        cout << "\n========== CHALLAN DETAILS ==========\n";
+        cout << "Vehicle Number : " << v->getVehicleNo() << endl;
+        cout << "Owner Name     : " << v->getOwnerName() << endl;
+        cout << "Violation      : " << v->getType() << endl;
+        cout << "Base Fine      : Rs. " << v->fine() << endl;
+        cout << "Repeat Offender: No" << endl;
+        cout << "Final Fine     : Rs. "
+             << v->calculateFine() << endl;
+    }
+
+    break;
+}
+
 
             case 2:
                 cout << "\nSearch Challan selected.\n";
