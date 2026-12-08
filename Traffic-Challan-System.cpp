@@ -1,6 +1,9 @@
 #include <iostream>
 #include <string>
 #include <memory>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
 using namespace std;
 
 class Violation {
@@ -109,7 +112,42 @@ public:
 
 int NoHelmet::counter = 0;
 
+class ChallanFile {
+private:
+    string filename;
+
+public:
+    ChallanFile(string file) {
+        filename = file;
+    }
+
+    void saveChallan(Violation* v) {
+
+        ofstream file(filename, ios::app);
+
+        if (!file.is_open()) {
+            throw runtime_error("Unable to open challans.txt");
+        }
+
+        file << v->getVehicleNo() << "|"
+             << v->getOwnerName() << "|"
+             << v->getType() << "|"
+             << v->calculateFine() << "|"
+             << (v->isRepeatOffender() ? "Yes" : "No")
+             << endl;
+
+        if (!file.good()) {
+            throw runtime_error("Error writing challan file");
+        }
+
+        file.close();
+    }
+};
+
+
 int main() {
+    ChallanFile database("challans.txt");
+
 
     int choice;
 
@@ -181,6 +219,11 @@ case 1: {
         cout << "Repeat Offender: No" << endl;
         cout << "Final Fine     : Rs. "
              << v->calculateFine() << endl;
+
+        database.saveChallan(v.get());
+
+        cout << "\nChallan successfully generated!";
+        cout << "\nSaved in challans.txt\n";
     }
 
     break;
