@@ -113,6 +113,7 @@ public:
 int NoHelmet::counter = 0;
 
 
+
 class ChallanFile {
 private:
     string filename;
@@ -163,7 +164,6 @@ public:
         return false;
     }
 
-    // Search challan by vehicle number
     void searchChallan(string vehicleNo) {
         ifstream file(filename);
 
@@ -200,6 +200,52 @@ public:
         if (!found) {
             cout << "\nNo challan found for this vehicle.\n";
         }
+
+        file.close();
+    }
+
+    void displayStatistics() {
+        ifstream file(filename);
+
+        if (!file.is_open()) {
+            cout << "\nNo challan records found.\n";
+            return;
+        }
+
+        string line;
+
+        int signalCount = 0;
+        int speedCount = 0;
+        int helmetCount = 0;
+        int totalCount = 0;
+
+        while (getline(file, line)) {
+            stringstream ss(line);
+
+            string vehicle, owner, type;
+
+            getline(ss, vehicle, '|');
+            getline(ss, owner, '|');
+            getline(ss, type, '|');
+
+            if (type == "Signal Jumping") {
+                signalCount++;
+            }
+            else if (type == "Over Speeding") {
+                speedCount++;
+            }
+            else if (type == "No Helmet") {
+                helmetCount++;
+            }
+
+            totalCount++;
+        }
+
+        cout << "\n======= VIOLATION STATISTICS =======\n";
+        cout << "Signal Jumping: " << signalCount << endl;
+        cout << "Over Speeding: " << speedCount << endl;
+        cout << "No Helmet: " << helmetCount << endl;
+        cout << "Total Challans: " << totalCount << endl;
 
         file.close();
     }
@@ -284,7 +330,7 @@ case 1: {
         database.saveChallan(v.get());
 
         cout << "\nChallan successfully generated!";
-        cout << "\nSaved in challans.txt\n";
+        
     }
 
     break;
@@ -301,10 +347,9 @@ case 1: {
     break;
 }
 
-            case 3:
-                cout << "\nViolation Statistics selected.\n";
-                break;
-
+           case 3:
+    database.displayStatistics();
+    break;
             case 4:
                 cout << "\nThank you for using Traffic Challan System!\n";
                 break;
