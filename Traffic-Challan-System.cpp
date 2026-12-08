@@ -112,6 +112,7 @@ public:
 
 int NoHelmet::counter = 0;
 
+
 class ChallanFile {
 private:
     string filename;
@@ -121,8 +122,8 @@ public:
         filename = file;
     }
 
+    // Save challan in file
     void saveChallan(Violation* v) {
-
         ofstream file(filename, ios::app);
 
         if (!file.is_open()) {
@@ -138,6 +139,66 @@ public:
 
         if (!file.good()) {
             throw runtime_error("Error writing challan file");
+        }
+
+        file.close();
+    }
+
+    // Check repeat offender
+    bool isRepeat(string vehicleNo) {
+        ifstream file(filename);
+        string line;
+
+        while (getline(file, line)) {
+            stringstream ss(line);
+            string savedVehicle;
+
+            getline(ss, savedVehicle, '|');
+
+            if (savedVehicle == vehicleNo) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Search challan by vehicle number
+    void searchChallan(string vehicleNo) {
+        ifstream file(filename);
+
+        if (!file.is_open()) {
+            cout << "\nNo challan records found.\n";
+            return;
+        }
+
+        string line;
+        bool found = false;
+
+        while (getline(file, line)) {
+            stringstream ss(line);
+            string savedVehicle, owner, type, fine, repeat;
+
+            getline(ss, savedVehicle, '|');
+            getline(ss, owner, '|');
+            getline(ss, type, '|');
+            getline(ss, fine, '|');
+            getline(ss, repeat, '|');
+
+            if (savedVehicle == vehicleNo) {
+                found = true;
+
+                cout << "\n------ CHALLAN DETAILS ------\n";
+                cout << "Vehicle Number: " << savedVehicle << endl;
+                cout << "Owner Name: " << owner << endl;
+                cout << "Violation: " << type << endl;
+                cout << "Fine: Rs. " << fine << endl;
+                cout << "Repeat Offender: " << repeat << endl;
+            }
+        }
+
+        if (!found) {
+            cout << "\nNo challan found for this vehicle.\n";
         }
 
         file.close();
@@ -171,7 +232,7 @@ int main() {
 case 1: {
     string vehicle, owner;
     int type;
-    bool repeat = false;
+    bool repeat = database.isRepeat(vehicle);
 
     cout << "\nEnter Vehicle Number: ";
     cin >> vehicle;
@@ -230,9 +291,15 @@ case 1: {
 }
 
 
-            case 2:
-                cout << "\nSearch Challan selected.\n";
-                break;
+            case 2: {
+    string vehicle;
+
+    cout << "\nEnter Vehicle Number to Search: ";
+    cin >> vehicle;
+
+    database.searchChallan(vehicle);
+    break;
+}
 
             case 3:
                 cout << "\nViolation Statistics selected.\n";
