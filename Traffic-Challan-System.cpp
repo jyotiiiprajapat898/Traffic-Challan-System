@@ -4,6 +4,8 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <limits>
+#include <stdexcept>
 using namespace std;
 
 class Violation {
@@ -250,115 +252,130 @@ public:
         file.close();
     }
 };
-
-
 int main() {
-    ChallanFile database("challans.txt");
+    try {
+        ChallanFile database("challans.txt");
 
+        int choice;
 
-    int choice;
+        cout << "\n========================================\n";
+        cout << "   TRAFFIC VIOLATION & CHALLAN SYSTEM\n";
+        cout << "========================================\n";
 
-    cout << "\n========================================\n";
-    cout << "   TRAFFIC VIOLATION & CHALLAN SYSTEM\n";
-    cout << "========================================\n";
+        do {
+            cout << "\n------------- MAIN MENU -------------\n";
+            cout << "1. Generate New Challan\n";
+            cout << "2. Search Challan\n";
+            cout << "3. Display Violation Statistics\n";
+            cout << "4. Exit\n";
 
-    do {
-        cout << "\n------------- MAIN MENU -------------\n";
-        cout << "1. Generate New Challan\n";
-        cout << "2. Search Challan\n";
-        cout << "3. Display Violation Statistics\n";
-        cout << "4. Exit\n";
+            cout << "\nEnter your choice: ";
 
-        cout << "\nEnter your choice: ";
-        cin >> choice;
+            if (!(cin >> choice)) {
+                cout << "\nInvalid input! Please enter a number.\n";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                continue;
+            }
 
-        switch (choice) {
+            switch (choice) {
 
-            
-case 1: {
-    string vehicle, owner;
-    int type;
-    bool repeat = database.isRepeat(vehicle);
+                case 1: {
+                    string vehicle, owner;
+                    int type;
 
-    cout << "\nEnter Vehicle Number: ";
-    cin >> vehicle;
+                    cout << "\nEnter Vehicle Number: ";
+                    cin >> vehicle;
 
-    cout << "Enter Owner Name: ";
-    cin.ignore();
-    getline(cin, owner);
+                    bool repeat = database.isRepeat(vehicle);
 
-    cout << "\nSelect Violation Type:\n";
-    cout << "1. Signal Jumping\n";
-    cout << "2. Over Speeding\n";
-    cout << "3. No Helmet\n";
-    cout << "Enter type: ";
-    cin >> type;
+                    cout << "Enter Owner Name: ";
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    getline(cin, owner);
 
-    unique_ptr<Violation> v;
+                    if (owner.empty()) {
+                        cout << "\nOwner name cannot be empty!\n";
+                        break;
+                    }
 
-    switch (type) {
-        case 1:
-            v = make_unique<SignalJump>(
-                vehicle, owner, repeat);
-            break;
+                    cout << "\nSelect Violation Type:\n";
+                    cout << "1. Signal Jumping\n";
+                    cout << "2. Over Speeding\n";
+                    cout << "3. No Helmet\n";
+                    cout << "Enter type: ";
 
-        case 2:
-            v = make_unique<OverSpeed>(
-                vehicle, owner, repeat);
-            break;
+                    if (!(cin >> type) || type < 1 || type > 3) {
+                        cout << "\nInvalid violation type! Select 1, 2 or 3.\n";
+                        cin.clear();
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        break;
+                    }
 
-        case 3:
-            v = make_unique<NoHelmet>(
-                vehicle, owner, repeat);
-            break;
+                    unique_ptr<Violation> v;
 
-        default:
-            cout << "\nInvalid violation type!\n";
-            break;
+                    switch (type) {
+                        case 1:
+                            v = make_unique<SignalJump>(
+                                vehicle, owner, repeat);
+                            break;
+
+                        case 2:
+                            v = make_unique<OverSpeed>(
+                                vehicle, owner, repeat);
+                            break;
+
+                        case 3:
+                            v = make_unique<NoHelmet>(
+                                vehicle, owner, repeat);
+                            break;
+                    }
+
+                    if (v != nullptr) {
+                        cout << "\n========== CHALLAN DETAILS ==========\n";
+                        cout << "Vehicle Number : " << v->getVehicleNo() << endl;
+                        cout << "Owner Name     : " << v->getOwnerName() << endl;
+                        cout << "Violation      : " << v->getType() << endl;
+                        cout << "Base Fine      : Rs. " << v->fine() << endl;
+                        cout << "Repeat Offender: " << (repeat ? "Yes" : "No") << endl;
+                        cout << "Final Fine     : Rs. " << v->calculateFine() << endl;
+
+                        database.saveChallan(v.get());
+
+                        cout << "\nChallan successfully generated!\n";
+                    }
+
+                    break;
+                }
+
+                case 2: {
+                    string vehicle;
+
+                    cout << "\nEnter Vehicle Number to Search: ";
+                    cin >> vehicle;
+
+                    database.searchChallan(vehicle);
+                    break;
+                }
+
+                case 3:
+                    database.displayStatistics();
+                    break;
+
+                case 4:
+                    cout << "\nThank you for using Traffic Challan System!\n";
+                    break;
+
+                default:
+                    cout << "\nInvalid choice! Please try again.\n";
+            }
+
+        } while (choice != 4);
+
     }
-
-    if (v != nullptr) {
-        cout << "\n========== CHALLAN DETAILS ==========\n";
-        cout << "Vehicle Number : " << v->getVehicleNo() << endl;
-        cout << "Owner Name     : " << v->getOwnerName() << endl;
-        cout << "Violation      : " << v->getType() << endl;
-        cout << "Base Fine      : Rs. " << v->fine() << endl;
-        cout << "Repeat Offender: No" << endl;
-        cout << "Final Fine     : Rs. "
-             << v->calculateFine() << endl;
-
-        database.saveChallan(v.get());
-
-        cout << "\nChallan successfully generated!";
-        
+    catch (const exception& e) {
+        cerr << "\nError: " << e.what() << endl;
+        return 1;
     }
-
-    break;
-}
-
-
-            case 2: {
-    string vehicle;
-
-    cout << "\nEnter Vehicle Number to Search: ";
-    cin >> vehicle;
-
-    database.searchChallan(vehicle);
-    break;
-}
-
-           case 3:
-    database.displayStatistics();
-    break;
-            case 4:
-                cout << "\nThank you for using Traffic Challan System!\n";
-                break;
-
-            default:
-                cout << "\nInvalid choice! Please try again.\n";
-        }
-
-    } while (choice != 4);
 
     return 0;
 }
